@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Элен Крафт</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Raleway:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <nav class="navbar" id="navbar">
+      <div class="nav-container">
+        <a href="#hero" class="logo">
+          <span class="logo-icon">&#10052;</span>
+          <span class="logo-text">Элен Крафт</span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Меню">
+          <span></span><span></span><span></span>
+        </button>
+        <ul class="nav-menu" id="navMenu">
+          <li>
+            <a href="#gallery" class="nav-link">Галерея</a>
+          </li>
+          <li>
+            <div class="nav-dropdown">
+              <a href="#catalog" class="nav-link dropdown-toggle">Каталог ▾</a>
+              <ul class="dropdown-menu" id="nav-categories">
+                <li><a href="#catalog" class="dropdown-link" data-category-id="all">Все товары</a></li>
+                <!-- Categories will be loaded dynamically -->
+              </ul>
+            </div>
+          </li>
+          <li>
+            <a href="#about" class="nav-link">О мастере</a>
+          </li>
+          <li>
+            <a href="#contact" class="nav-link">Контакты</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <section class="hero" id="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-particles" id="particles"></div>
+      <div class="hero-content">
+        <h1 class="hero-title">
+          Элен Крафт
+          <span class="title-accent">Живая река</span>
+        </h1>
+        <p class="hero-subtitle">Авторские изделия из эпоксидной смолы ручной работы</p>
+        <div class="hero-actions">
+          <a href="#catalog" class="btn btn-primary">Смотреть каталог</a>
+          <button class="btn btn-outline" onclick="openOrderModal('Индивидуальный заказ')">
+            Заказать
+          </button>
+        </div>
+      </div>
+      <div class="hero-scroll">
+        <span>Листайте вниз</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <section class="gallery" id="gallery">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">Портфолио</span>
+          <h2 class="section-title">Галерея работ</h2>
+          <p class="section-desc">
+            Каждое изделие — уникальная история, рассказанная цветом и формой
+          </p>
+        </div>
+        <div class="gallery-grid">
+          <div class="gallery-item gallery-item-lg reveal">
+            <div class="gallery-placeholder">
+              <span class="placeholder-icon">🪵</span>
+              <span>Стол "Океан"</span>
+            </div>
+          </div>
+          <div class="gallery-item reveal">
+            <div class="gallery-placeholder">
+              <span class="placeholder-icon">💎</span>
+              <span>Подсвечник</span>
+            </div>
+          </div>
+          <div class="gallery-item reveal">
+            <div class="gallery-placeholder">
+              <span class="placeholder-icon">🖼️</span>
+              <span>Картина "Волна"</span>
+            </div>
+          </div>
+          <div class="gallery-item gallery-item-lg reveal">
+            <div class="gallery-placeholder">
+              <span class="placeholder-icon">🍽️</span>
+              <span>Разделочная доска</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog" id="catalog">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">Каталог</span>
+          <h2 class="section-title" id="catalog-title">Наши изделия</h2>
+          <p class="section-desc">
+            Выберите категорию, чтобы найти идеальный подарок или украшение интерьера
+          </p>
+        </div>
+        <div class="catalog-filters reveal" id="catalog-filters">
+          <button class="filter-btn active" data-category-id="all">Все</button>
+          <!-- Categories will be loaded dynamically -->
+        </div>
+        <div class="catalog-grid" id="catalog-grid">
+          <!-- Products will be loaded dynamically from API -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Gallery Modal -->
+    <div class="modal" id="galleryModal">
+      <div class="modal-overlay" onclick="closeGalleryModal()"></div>
+      <div class="modal-content gallery-modal-content">
+        <button class="modal-close" onclick="closeGalleryModal()">&times;</button>
+        <h3 id="gallery-product-name"></h3>
+        <div class="gallery-modal-images" id="gallery-modal-images"></div>
+        <div class="gallery-modal-nav">
+          <button class="btn btn-secondary btn-sm" onclick="prevGalleryImage()">← Назад</button>
+          <span id="gallery-counter"></span>
+          <button class="btn btn-secondary btn-sm" onclick="nextGalleryImage()">Вперёд →</button>
+        </div>
+      </div>
+    </div>
+            <div class="product-info">
+              <h3 class="product-name">Стол "Бирюзовая река"</h3>
+              <p class="product-desc">Стол из массива дуба с вливём бирюзового цвета</p>
+              <div class="product-footer">
+                <span class="product-price">от 45 000 ₽</span>
+                <button class="btn btn-primary btn-sm order-btn" data-product="Стол Бирюзовая река">
+                  Заказать
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="product-card reveal" data-category="table">
+            <div class="product-image">
+              <div class="product-placeholder">🌊</div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Журнальный столик "Океан"</h3>
+              <p class="product-desc">Элегантный столик с эффектом морских волн</p>
+              <div class="product-footer">
+                <span class="product-price">от 25 000 ₽</span>
+                <button
+                  class="btn btn-primary btn-sm order-btn"
+                  data-product="Журнальный столик Океан"
+                >
+                  Заказать
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="product-card reveal" data-category="decor">
+            <div class="product-image">
+              <div class="product-placeholder">🕯️</div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Подсвечник "Северное сияние"</h3>
+              <p class="product-desc">Авторский подсвечник с переливами цвета</p>
+              <div class="product-footer">
+                <span class="product-price">3 500 ₽</span>
+                <button
+                  class="btn btn-primary btn-sm order-btn"
+                  data-product="Подсвечник Северное сияние"
+                >
+                  Заказать
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="product-card reveal" data-category="decor">
+            <div class="product-image">
+              <div class="product-placeholder">🖼️</div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Картина "Глубина"</h3>
+              <p class="product-desc">Настенное панно с эффектом глубины океана</p>
+              <div class="product-footer">
+                <span class="product-price">12 000 ₽</span>
+                <button class="btn btn-primary btn-sm order-btn" data-product="Картина Глубина">
+                  Заказать
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="product-card reveal" data-category="jewelry">
+            <div class="product-image">
+              <div class="product-placeholder">💍</div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Колье "Вечность"</h3>
+              <p class="product-desc">Авторское колье с натуральными камнями</p>
+              <div class="product-footer">
+                <span class="product-price">8 000 ₽</span>
+                <button class="btn btn-primary btn-sm order-btn" data-product="Колье Вечность">
+                  Заказать
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="product-card reveal" data-category="jewelry">
+            <div class="product-image">
+              <div class="product-placeholder">✨</div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Серьги "Капля"</h3>
+              <p class="product-desc">Лёгкие серьги с эффектом капли воды</p>
+              <div class="product-footer">
+                <span class="product-price">4 500 ₽</span>
+                <button class="btn btn-primary btn-sm order-btn" data-product="Серьги Капля">
+                  Заказать
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-image reveal">
+            <div class="about-placeholder">
+              <span class="placeholder-icon">👩‍🎨</span>
+              <span>Фото мастера</span>
+            </div>
+          </div>
+          <div class="about-content reveal">
+            <span class="section-tag">О мастере</span>
+            <h2 class="section-title">Привет, я Елена!</h2>
+            <p class="about-text">
+              Я создаю уникальные изделия из эпоксидной смолы уже более 5 лет. Каждое моё изделие —
+              это сочетание природы и искусства, где дерево встречается с прозрачностью стекла.
+            </p>
+            <p class="about-text">
+              Использую только качественные материалы: натуральный массив дерева, профессиональную
+              эпоксидную смолу без запаха и токсичных добавок.
+            </p>
+            <div class="about-stats">
+              <div class="stat">
+                <span class="stat-number">5+</span>
+                <span class="stat-label">Лет опыта</span>
+              </div>
+              <div class="stat">
+                <span class="stat-number">200+</span>
+                <span class="stat-label">Изделий</span>
+              </div>
+              <div class="stat">
+                <span class="stat-number">150+</span>
+                <span class="stat-label">Клиентов</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">Связаться</span>
+          <h2 class="section-title">Контакты</h2>
+          <p class="section-desc">
+            Буду рада ответить на ваши вопросы и обсудить индивидуальный заказ
+          </p>
+        </div>
+        <div class="contact-grid">
+          <div class="contact-info reveal">
+            <div class="contact-item">
+              <div class="contact-icon">📱</div>
+              <div>
+                <h4>Телефон</h4>
+                <a href="tel:+79001234567">+7 (900) 123-45-67</a>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">✉️</div>
+              <div>
+                <h4>Email</h4>
+                <a href="mailto:hello@elencraft.ru">hello@elencraft.ru</a>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">📍</div>
+              <div>
+                <h4>Мастерская</h4>
+                <a href="#">г. Москва, ул. Творческая, 15</a>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">💬</div>
+              <div>
+                <h4>Соцсети</h4>
+                <a href="#">Instagram, VK, Telegram</a>
+              </div>
+            </div>
+          </div>
+          <form class="contact-form reveal" id="contactForm">
+            <div class="form-group">
+              <input type="text" placeholder="Ваше имя" required />
+            </div>
+            <div class="form-group">
+              <input type="tel" placeholder="Телефон" required />
+            </div>
+            <div class="form-group">
+              <textarea rows="5" placeholder="Сообщение" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Отправить</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="logo">
+            <span class="logo-icon">&#10052;</span>
+            <span class="logo-text">Элен Крафт</span>
+          </div>
+          <div class="footer-links">
+            <a href="#gallery">Галерея</a>
+            <a href="#catalog">Каталог</a>
+            <a href="#about">О мастере</a>
+            <a href="#contact">Контакты</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2024 Элен Крафт. Все права защищены.</p>
+        </div>
+      </div>
+    </footer>
+
+    <div class="modal" id="orderModal">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <button class="modal-close" id="modalClose">&times;</button>
+        <h3>Оформить заказ</h3>
+        <p class="modal-product" id="modalProduct"></p>
+        <form id="orderForm">
+          <div class="form-group">
+            <input type="text" placeholder="Ваше имя" required />
+          </div>
+          <div class="form-group">
+            <input type="tel" placeholder="Телефон" required />
+          </div>
+          <div class="form-group">
+            <textarea rows="3" placeholder="Комментарий к заказу"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Отправить заказ</button>
+        </form>
+      </div>
+    </div>
+
+    <script src="/js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель | Элен Крафт</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <h1>Элен Крафт</h1>
+      <p class="admin-subtitle">Панель управления</p>
+      <nav>
+        <a href="#" class="nav-item active" data-tab="products">Товары</a>
+        <a href="#" class="nav-item" data-tab="categories">Категории</a>
+        <a href="#" class="nav-item" data-tab="images">Фотографии</a>
+        <a href="/" class="nav-item" target="_blank">🌐 Сайт</a>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <!-- Products Tab -->
+      <div id="products-tab" class="tab-content active">
+        <div class="tab-header">
+          <h2>Управление товарами</h2>
+          <button class="btn btn-primary" onclick="openProductModal()">+ Добавить товар</button>
+        </div>
+        <div id="products-list" class="products-grid"></div>
+      </div>
+
+      <!-- Categories Tab -->
+      <div id="categories-tab" class="tab-content">
+        <div class="tab-header">
+          <h2>Управление категориями</h2>
+          <button class="btn btn-primary" onclick="openCategoryModal()">+ Добавить категорию</button>
+        </div>
+        <div id="categories-list" class="products-grid"></div>
+      </div>
+
+      <!-- Images Tab -->
+      <div id="images-tab" class="tab-content">
+        <div class="tab-header">
+          <h2>Управление фотографиями</h2>
+        </div>
+        <div class="form-group">
+          <label>Выберите товар:</label>
+          <select id="image-product-select" onchange="loadProductImages()"></select>
+        </div>
+        <div id="images-list" class="images-grid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Product Modal -->
+  <div id="product-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Добавить товар</h3>
+        <button class="modal-close" onclick="closeProductModal()">&times;</button>
+      </div>
+      <form id="product-form" onsubmit="saveProduct(event)">
+        <input type="hidden" id="product-id">
+        <div class="form-group">
+          <label>Название *</label>
+          <input type="text" id="product-name" required>
+        </div>
+        <div class="form-group">
+          <label>Описание *</label>
+          <textarea id="product-desc" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Цена *</label>
+          <input type="text" id="product-price" required placeholder="например: от 45 000 ₽">
+        </div>
+        <div class="form-group">
+          <label>Категория *</label>
+          <select id="product-category" required></select>
+        </div>
+        <div class="form-group">
+          <label>Бейдж</label>
+          <input type="text" id="product-badge" placeholder="Хит, Новинка и т.д.">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+          <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div id="category-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="category-modal-title">Добавить категорию</h3>
+        <button class="modal-close" onclick="closeCategoryModal()">&times;</button>
+      </div>
+      <form id="category-form" onsubmit="saveCategory(event)">
+        <input type="hidden" id="category-id">
+        <div class="form-group">
+          <label>Название *</label>
+          <input type="text" id="category-name" required placeholder="например: Столы">
+        </div>
+        <div class="form-group">
+          <label>Адрес (slug) *</label>
+          <input type="text" id="category-slug" required placeholder="например: tables">
+        </div>
+        <div class="form-group">
+          <label>Иконка</label>
+          <input type="text" id="category-icon" placeholder="например: 🪵">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+          <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Image Upload Modal -->
+  <div id="image-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Загрузить фотографии</h3>
+        <button class="modal-close" onclick="closeImageModal()">&times;</button>
+      </div>
+      <form id="image-form" onsubmit="uploadImages(event)">
+        <div class="form-group">
+          <label>Выберите товар *</label>
+          <select id="upload-product-select" required></select>
+        </div>
+        <div class="form-group">
+          <label>Фотографии (до 10 шт.) *</label>
+          <input type="file" id="image-files" multiple accept="image/*" required>
+          <small>Первое фото будет основным</small>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Загрузить</button>
+          <button type="button" class="btn btn-secondary" onclick="closeImageModal()">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
