@@ -31,14 +31,17 @@ async function loadProducts() {
     container.innerHTML = data.data.map(product => `
       <div class="product-card-admin">
         <h3>${product.name}</h3>
-        <p>${product.description}</p>
+        <p>${product.description || ''}</p>
         <div class="product-meta">
           <span class="product-price">${product.price}</span>
           ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
         </div>
+        <div class="product-photos-info">
+          <span class="photo-count" onclick="openProductPhotoManager(${product.id})" title="Нажмите для управления фото">📷 ${(product.image_count || 0)} фото</span>
+        </div>
         <div class="product-actions">
           <button class="btn btn-secondary btn-sm" onclick='editProduct(${JSON.stringify(product)})'>✏️ Редактировать</button>
-          <button class="btn btn-primary btn-sm" onclick="openUploadForProduct(${product.id})">📷 Фото</button>
+          <button class="btn btn-primary btn-sm" onclick="openProductPhotoManager(${product.id})">🖼️ Фото</button>
           <button class="btn btn-danger btn-sm" onclick="deleteProduct(${product.id})">🗑️ Удалить</button>
         </div>
       </div>
@@ -310,6 +313,147 @@ function openUploadForProduct(productId) {
   document.getElementById('image-modal').classList.add('active');
 }
 
+// Photo Manager Modal
+let currentPhotoManagerProductId = null;
+let currentPhotoManagerImages = [];
+
+async function openProductPhotoManager(productId) {
+  currentPhotoManagerProductId = productId;
+  
+  try {
+    const res = await fetch(`${API}/images/product/${productId}`);
+    const data = await res.json();
+    
+    if (!data.success || !data.data || data.data.length === 0) {
+      currentPhotoManagerImages = [];
+    } else {
+      currentPhotoManagerImages = data.data;
+    }
+    
+    // Get product name
+    const productRes = await fetch(`${API}/products/${productId}`);
+    const productData = await productRes.json();
+    const productName = productData.success ? productData.data.name : 'Товар';
+    
+    document.getElementById('photo-manager-product-name').textContent = productName;
+    renderPhotoManagerList();
+    document.getElementById('photo-manager-modal').classList.add('active');
+  } catch (err) {
+    console.error('Error loading photos:', err);
+    alert('Ошибка загрузки фотографий');
+  }
+}
+
+function closePhotoManager() {
+  document.getElementById('photo-manager-modal').classList.remove('active');
+  currentPhotoManagerProductId = null;
+  currentPhotoManagerImages = [];
+}
+
+function renderPhotoManagerList() {
+  const container = document.getElementById('photo-manager-list');
+  
+  if (!currentPhotoManagerImages || currentPhotoManagerImages.length === 0) {
+    container.innerHTML = `
+      <div class="photo-manager-empty">
+        <p>У этого товара пока нет фотографий</p>
+        <button class="btn btn-primary" onclick="openUploadFromManager()">+ Добавить фото</button>
+      </div>
+    `;
+    return;
+  }
+  
+  container.innerHTML = currentPhotoManagerImages.map((img, index) => `
+    <div class="photo-manager-item" onclick="openPhotoPreview(${index})">
+      <img src="/${img.image_path}" alt="Photo">
+      ${img.is_main ? '<span class="main-badge">Главное</span>' : ''}
+      <div class="photo-actions">
+        ${!img.is_main ? `<button onclick="event.stopPropagation(); setMainImageFromManager(${img.id})">⭐</button>` : ''}
+        <button class="delete-btn" onclick="event.stopPropagation(); deleteImageFromManager(${img.id})">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openUploadFromManager() {
+  document.getElementById('upload-product-select').value = currentPhotoManagerProductId;
+  closePhotoManager();
+  setTimeout(() => {
+    document.getElementById('image-modal').classList.add('active');
+  }, 300);
+}
+
+async function setMainImageFromManager(imageId) {
+  try {
+    const res = await fetch(`${API}/images/${imageId}/set-main`, { method: 'POST' });
+    const result = await res.json();
+    
+    if (result.success) {
+      // Refresh the photo list
+      const res2 = await fetch(`${API}/images/product/${currentPhotoManagerProductId}`);
+      const data = await res2.json();
+      currentPhotoManagerImages = data.success ? data.data : [];
+      renderPhotoManagerList();
+      loadProducts();
+    }
+  } catch (err) {
+    alert('Ошибка');
+  }
+}
+
+async function deleteImageFromManager(imageId) {
+  if (!confirm('Удалить эту фотографию?')) return;
+  
+  try {
+    const res = await fetch(`${API}/images/${imageId}`, { method: 'DELETE' });
+    const result = await res.json();
+    
+    if (result.success) {
+      // Remove from array
+      currentPhotoManagerImages = currentPhotoManagerImages.filter(img => img.id !== imageId);
+      renderPhotoManagerList();
+      loadProducts();
+    } else {
+      alert('Ошибка удаления: ' + result.error);
+    }
+  } catch (err) {
+    alert('Ошибка удаления');
+  }
+}
+
+// Photo Preview Modal
+let currentPreviewIndex = 0;
+
+function openPhotoPreview(index) {
+  currentPreviewIndex = index;
+  renderPhotoPreview();
+  document.getElementById('photo-preview-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePhotoPreview() {
+  document.getElementById('photo-preview-modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function renderPhotoPreview() {
+  const img = currentPhotoManagerImages[currentPreviewIndex];
+  if (!img) return;
+  
+  document.getElementById('photo-preview-image').src = '/' + img.image_path;
+  document.getElementById('photo-preview-counter').textContent = `${currentPreviewIndex + 1} / ${currentPhotoManagerImages.length}`;
+}
+
+function prevPhotoPreview() {
+  currentPreviewIndex = (currentPreviewIndex - 1 + currentPhotoManagerImages.length) % currentPhotoManagerImages.length;
+  renderPhotoPreview();
+}
+
+function nextPhotoPreview() {
+  currentPreviewIndex = (currentPreviewIndex + 1) % currentPhotoManagerImages.length;
+  renderPhotoPreview();
+}
+
 async function uploadImages(e) {
   e.preventDefault();
   const productId = document.getElementById('upload-product-select').value;
@@ -337,6 +481,11 @@ async function uploadImages(e) {
       loadProductImages();
       loadProducts();
       alert(`Загружено ${result.data.length} фотографий`);
+      
+      // If photo manager is open, refresh it
+      if (currentPhotoManagerProductId === productId) {
+        openProductPhotoManager(productId);
+      }
     } else {
       alert('Ошибка загрузки: ' + result.error);
     }
@@ -344,3 +493,22 @@ async function uploadImages(e) {
     alert('Ошибка загрузки');
   }
 }
+
+// Keyboard navigation for photo preview
+document.addEventListener('keydown', (e) => {
+  const previewModal = document.getElementById('photo-preview-modal');
+  if (previewModal && previewModal.classList.contains('active')) {
+    if (e.key === 'Escape') {
+      closePhotoPreview();
+    } else if (e.key === 'ArrowLeft') {
+      prevPhotoPreview();
+    } else if (e.key === 'ArrowRight') {
+      nextPhotoPreview();
+    }
+  }
+});
+
+// Initialize
+loadProducts();
+loadCategories();
+loadProductSelects();

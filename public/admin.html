@@ -143,6 +143,30 @@
     </div>
   </div>
 
+  <!-- Product Photo Manager Modal -->
+  <div id="photo-manager-modal" class="modal">
+    <div class="modal-content photo-manager-content">
+      <div class="modal-header">
+        <h3 id="photo-manager-title">Управление фотографиями</h3>
+        <button class="modal-close" onclick="closePhotoManager()">&times;</button>
+      </div>
+      <div class="photo-manager-header">
+        <h4 id="photo-manager-product-name"></h4>
+        <button class="btn btn-primary btn-sm" onclick="openUploadFromManager()">+ Добавить фото</button>
+      </div>
+      <div id="photo-manager-list" class="photo-manager-grid"></div>
+    </div>
+  </div>
+
+  <!-- Photo Preview Modal -->
+  <div id="photo-preview-modal" class="modal">
+    <div class="modal-content photo-preview-content">
+      <button class="modal-close" onclick="closePhotoPreview()">&times;</button>
+      <img id="photo-preview-image" src="" alt="Photo preview">
+      <div class="photo-preview-counter" id="photo-preview-counter"></div>
+    </div>
+  </div>
+
   <script src="/js/admin.js"></script>
 </body>
 </html>

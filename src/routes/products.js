@@ -1,11 +1,31 @@
 const express = require('express');
 const router = express.Router();
 const { Product, Image } = require('../db/models');
+const db = require('../db/init');
 
 // Get all products
 router.get('/', (req, res) => {
   try {
     const products = Product.getAll();
+    res.json({ success: true, data: products });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Get featured products for gallery (last 6 with images)
+router.get('/featured', (req, res) => {
+  try {
+    const products = db.prepare(`
+      SELECT p.*, c.name as category_name, c.slug as category_slug,
+        (SELECT COUNT(*) FROM product_images WHERE product_id = p.id) as image_count,
+        (SELECT image_path FROM product_images WHERE product_id = p.id AND is_main = 1 LIMIT 1) as main_image
+      FROM products p 
+      LEFT JOIN categories c ON p.category_id = c.id
+      WHERE (SELECT COUNT(*) FROM product_images WHERE product_id = p.id) > 0
+      ORDER BY p.created_at DESC
+      LIMIT 6
+    `).all();
     res.json({ success: true, data: products });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });

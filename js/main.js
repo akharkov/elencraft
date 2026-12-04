@@ -5,6 +5,7 @@ const navbar = document.getElementById('navbar');
 const navToggle = document.getElementById('navToggle');
 const navMenu = document.getElementById('navMenu');
 const catalogGrid = document.getElementById('catalog-grid');
+const galleryGrid = document.getElementById('gallery-grid');
 const catalogFilters = document.getElementById('catalog-filters');
 const catalogTitle = document.getElementById('catalog-title');
 
@@ -189,6 +190,44 @@ async function loadProducts(categoryId = 'all') {
   }
 }
 
+// Load gallery (featured products)
+async function loadGallery() {
+  try {
+    const res = await fetch(`${API}/products/featured`);
+    const data = await res.json();
+
+    if (!data.success || !data.data || data.data.length === 0) {
+      galleryGrid.innerHTML = '<div class="empty-state"><p>Работы не найдены</p></div>';
+      return;
+    }
+
+    galleryGrid.innerHTML = data.data.map((product, index) => {
+      const hasImage = product.main_image && product.main_image !== 'null' && product.main_image !== 'undefined';
+      const imgSrc = hasImage ? `/${product.main_image}` : '';
+      const isLarge = index % 3 === 0; // Every 3rd item is large
+      
+      return `
+      <div class="gallery-item ${isLarge ? 'gallery-item-lg' : ''} reveal" onclick="openProductGallery(${product.id})">
+        ${hasImage ? `<img src="${imgSrc}" alt="${product.name}" class="gallery-img">` : ''}
+        <div class="gallery-placeholder" style="display: ${hasImage ? 'none' : 'flex'};">
+          <span class="placeholder-icon">📷</span>
+          <span>${product.name}</span>
+        </div>
+        <div class="gallery-overlay">
+          <h4>${product.name}</h4>
+          <p>${product.category_name || 'Эпоксидная смола'}</p>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Re-observe new elements
+    initRevealObserver();
+  } catch (err) {
+    console.error('Error loading gallery:', err);
+    galleryGrid.innerHTML = '<div class="empty-state"><p>Ошибка загрузки галереи</p></div>';
+  }
+}
+
 // Gallery Modal
 let currentGalleryImages = [];
 let currentGalleryIndex = 0;
@@ -241,7 +280,7 @@ function prevGalleryImage() {
 
 // Reveal on scroll
 function initRevealObserver() {
-  const revealElements = document.querySelectorAll('.gallery-item, .product-card, .about-grid, .contact-grid, .catalog-filters, .catalog-grid');
+  const revealElements = document.querySelectorAll('.gallery-item, .product-card, .about-image, .about-content, .contact-info, .contact-form, .catalog-filters, .catalog-grid');
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -320,14 +359,38 @@ if (contactForm) {
 
 // Initialize: load categories first, then products
 async function init() {
-  await loadCategories();
-  loadProducts('all');
+  try {
+    await loadCategories();
+  } catch (err) {
+    console.error('Error loading categories:', err);
+  }
+  
+  try {
+    loadProducts('all');
+  } catch (err) {
+    console.error('Error loading products:', err);
+  }
+  
+  try {
+    loadGallery();
+  } catch (err) {
+    console.error('Error loading gallery:', err);
+  }
   
   // Show catalog section immediately (don't wait for scroll)
   const catalogFilters = document.getElementById('catalog-filters');
   const catalogGrid = document.getElementById('catalog-grid');
   if (catalogFilters) catalogFilters.classList.add('visible');
   if (catalogGrid) catalogGrid.classList.add('visible');
+  
+  // Show gallery section immediately
+  const galleryGrid = document.getElementById('gallery-grid');
+  if (galleryGrid) galleryGrid.classList.add('visible');
+  
+  // Show about and contact sections immediately (add visible class to reveal elements)
+  document.querySelectorAll('.about-image, .about-content, .contact-info, .contact-form').forEach(el => {
+    if (el) el.classList.add('visible');
+  });
   
   // Set initial active state in dropdown
   const navCategories = document.getElementById('nav-categories');

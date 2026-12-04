@@ -1,9 +1,25 @@
 {
-  "worktrees": {},
-  "sessions": {},
+  "worktrees": {
+    "wt-1796401518769-1": {
+      "branch": "first-pruner",
+      "path": "c:\\Users\\Administrator\\Projects\\ElenCraft\\.gigacode_vsc\\worktrees\\first-pruner",
+      "parentBranch": "main",
+      "createdAt": "2026-12-04T16:25:18.769Z",
+      "remote": "origin"
+    }
+  },
+  "sessions": {
+    "ses_dbe2025e1ffeKx7jO7VT4dN91c": {
+      "worktreeId": "wt-1796401518769-1",
+      "createdAt": "2026-12-04T16:25:20.275Z"
+    }
+  },
   "tabOrder": {
     "local": [
       "pending:1"
     ]
-  }
+  },
+  "worktreeOrder": [
+    "wt-1796401518769-1"
+  ]
 }
