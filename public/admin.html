@@ -14,6 +14,9 @@
       <nav>
         <a href="#" class="nav-item active" data-tab="products">Товары</a>
         <a href="#" class="nav-item" data-tab="categories">Категории</a>
+        <a href="#" class="nav-item" data-tab="orders">Заказы</a>
+        <a href="#" class="nav-item" data-tab="statuses">Статусы</a>
+        <a href="#" class="nav-item" data-tab="settings">Настройки</a>
         <a href="#" class="nav-item" data-tab="images">Фотографии</a>
         <a href="/" class="nav-item" target="_blank">🌐 Сайт</a>
       </nav>
@@ -48,6 +51,48 @@
           <select id="image-product-select" onchange="loadProductImages()"></select>
         </div>
         <div id="images-list" class="images-grid"></div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div id="orders-tab" class="tab-content">
+        <div class="tab-header">
+          <h2>Управление заказами</h2>
+          <div class="orders-filters">
+            <button class="filter-btn active" onclick="filterOrders('all')">Все</button>
+            <button class="filter-btn" onclick="filterOrders('new')">Новые</button>
+            <button class="filter-btn" onclick="filterOrders('discussion')">Обсуждение</button>
+            <button class="filter-btn" onclick="filterOrders('done')">Исполнены</button>
+          </div>
+        </div>
+        <div id="orders-list" class="orders-grid"></div>
+      </div>
+
+      <!-- Statuses Tab -->
+      <div id="statuses-tab" class="tab-content">
+        <div class="tab-header">
+          <h2>Управление статусами</h2>
+          <button class="btn btn-primary" onclick="openStatusModal()">+ Добавить статус</button>
+        </div>
+        <div id="statuses-list" class="statuses-grid"></div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div id="settings-tab" class="tab-content">
+        <div class="tab-header">
+          <h2>Настройки сайта</h2>
+        </div>
+        <div class="settings-section">
+          <h3>👩‍🎨 О мастере</h3>
+          <div id="about-settings"></div>
+        </div>
+        <div class="settings-section">
+          <h3>📱 Контакты</h3>
+          <div id="contact-settings"></div>
+        </div>
+        <div class="settings-section">
+          <h3>🔔 Уведомления</h3>
+          <div id="notification-settings"></div>
+        </div>
       </div>
     </main>
   </div>
@@ -164,6 +209,31 @@
       <button class="modal-close" onclick="closePhotoPreview()">&times;</button>
       <img id="photo-preview-image" src="" alt="Photo preview">
       <div class="photo-preview-counter" id="photo-preview-counter"></div>
+    </div>
+  </div>
+
+  <!-- Order Status Modal -->
+  <div id="status-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="status-modal-title">Добавить статус</h3>
+        <button class="modal-close" onclick="closeStatusModal()">&times;</button>
+      </div>
+      <form id="status-form" onsubmit="saveStatus(event)">
+        <input type="hidden" id="status-id">
+        <div class="form-group">
+          <label>Название *</label>
+          <input type="text" id="status-name" required placeholder="например: Не обработан">
+        </div>
+        <div class="form-group">
+          <label>Цвет</label>
+          <input type="color" id="status-color" value="#64748b">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+          <button type="button" class="btn btn-secondary" onclick="closeStatusModal()">Отмена</button>
+        </div>
+      </form>
     </div>
   </div>
 

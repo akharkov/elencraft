@@ -9,6 +9,11 @@ document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
     item.classList.add('active');
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     document.getElementById(tab + '-tab').classList.add('active');
+    
+    // Load data for specific tabs
+    if (tab === 'orders') loadOrders();
+    if (tab === 'statuses') loadStatuses();
+    if (tab === 'settings') loadSettings();
   });
 });
 
@@ -512,3 +517,290 @@ document.addEventListener('keydown', (e) => {
 loadProducts();
 loadCategories();
 loadProductSelects();
+
+// Orders
+async function loadOrders(filter = 'all') {
+  try {
+    const res = await fetch(`${API}/orders`);
+    const data = await res.json();
+    
+    if (!data.success || data.data.length === 0) {
+      document.getElementById('orders-list').innerHTML = '<div class="empty-state"><p>Заказы не найдены</p></div>';
+      return;
+    }
+    
+    let orders = data.data;
+    if (filter !== 'all') {
+      const statusMap = { 'new': 1, 'discussion': 2, 'done': 3 };
+      orders = orders.filter(o => o.status_id === statusMap[filter]);
+    }
+    
+    document.getElementById('orders-list').innerHTML = orders.map(order => `
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-id">Заказ #${order.id}</span>
+          <span class="order-status" style="background: ${order.status_color}">${order.status_name}</span>
+        </div>
+        <div class="order-details">
+          <div class="order-detail">
+            <strong>Товар:</strong>
+            <span>${order.product_name}</span>
+          </div>
+          <div class="order-detail">
+            <strong>Имя:</strong>
+            <span>${order.customer_name}</span>
+          </div>
+          <div class="order-detail">
+            <strong>Телефон:</strong>
+            <span><a href="tel:${order.customer_phone}">${order.customer_phone}</a></span>
+          </div>
+          ${order.customer_comment ? `
+          <div class="order-detail">
+            <strong>Комментарий:</strong>
+            <span>${order.customer_comment}</span>
+          </div>` : ''}
+          <div class="order-detail">
+            <strong>Дата:</strong>
+            <span>${new Date(order.created_at).toLocaleString('ru-RU')}</span>
+          </div>
+        </div>
+        <div class="order-actions">
+          <label>Статус:</label>
+          <select onchange="updateOrderStatus(${order.id}, this.value)">
+            <option value="">-- Выберите --</option>
+          </select>
+          <button class="btn btn-danger btn-sm" onclick="deleteOrder(${order.id})">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+    
+    // Load statuses for dropdowns
+    loadStatusesForOrders();
+  } catch (err) {
+    console.error('Error loading orders:', err);
+  }
+}
+
+async function loadStatusesForOrders() {
+  try {
+    const res = await fetch(`${API}/order-statuses`);
+    const data = await res.json();
+    
+    if (!data.success) return;
+    
+    document.querySelectorAll('.order-actions select').forEach(select => {
+      select.innerHTML = '<option value="">-- Выберите --</option>' +
+        data.data.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+    });
+  } catch (err) {
+    console.error('Error loading statuses:', err);
+  }
+}
+
+async function updateOrderStatus(orderId, statusId) {
+  if (!statusId) return;
+  
+  try {
+    const res = await fetch(`${API}/orders/${orderId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status_id: parseInt(statusId) })
+    });
+    const result = await res.json();
+    
+    if (result.success) {
+      loadOrders();
+    } else {
+      alert('Ошибка обновления: ' + result.error);
+    }
+  } catch (err) {
+    alert('Ошибка обновления');
+  }
+}
+
+async function deleteOrder(id) {
+  if (!confirm('Удалить этот заказ?')) return;
+  
+  try {
+    const res = await fetch(`${API}/orders/${id}`, { method: 'DELETE' });
+    const result = await res.json();
+    
+    if (result.success) {
+      loadOrders();
+    } else {
+      alert('Ошибка удаления: ' + result.error);
+    }
+  } catch (err) {
+    alert('Ошибка удаления');
+  }
+}
+
+function filterOrders(filter) {
+  document.querySelectorAll('.orders-filters .filter-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+  loadOrders(filter);
+}
+
+// Statuses
+async function loadStatuses() {
+  try {
+    const res = await fetch(`${API}/order-statuses`);
+    const data = await res.json();
+    
+    if (!data.success || data.data.length === 0) {
+      document.getElementById('statuses-list').innerHTML = '<div class="empty-state"><p>Статусы не найдены</p></div>';
+      return;
+    }
+    
+    document.getElementById('statuses-list').innerHTML = data.data.map(status => `
+      <div class="status-card">
+        <div>
+          <span class="status-color" style="background: ${status.color}"></span>
+          <strong>${status.name}</strong>
+        </div>
+        <div class="status-actions">
+          <button class="btn btn-secondary btn-sm" onclick='editStatus(${JSON.stringify(status)})'>✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStatus(${status.id})">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    console.error('Error loading statuses:', err);
+  }
+}
+
+function openStatusModal() {
+  document.getElementById('status-modal').classList.add('active');
+  document.getElementById('status-modal-title').textContent = 'Добавить статус';
+  document.getElementById('status-form').reset();
+  document.getElementById('status-id').value = '';
+}
+
+function closeStatusModal() {
+  document.getElementById('status-modal').classList.remove('active');
+}
+
+function editStatus(status) {
+  openStatusModal();
+  document.getElementById('status-modal-title').textContent = 'Редактировать статус';
+  document.getElementById('status-id').value = status.id;
+  document.getElementById('status-name').value = status.name;
+  document.getElementById('status-color').value = status.color;
+}
+
+async function saveStatus(e) {
+  e.preventDefault();
+  const id = document.getElementById('status-id').value;
+  const data = {
+    name: document.getElementById('status-name').value,
+    color: document.getElementById('status-color').value
+  };
+
+  try {
+    const method = id ? 'PUT' : 'POST';
+    const url = id ? `${API}/order-statuses/${id}` : `${API}/order-statuses`;
+    
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    
+    if (result.success) {
+      closeStatusModal();
+      loadStatuses();
+    } else {
+      alert('Ошибка: ' + result.error);
+    }
+  } catch (err) {
+    alert('Ошибка сохранения');
+  }
+}
+
+async function deleteStatus(id) {
+  if (!confirm('Удалить этот статус?')) return;
+  
+  try {
+    const res = await fetch(`${API}/order-statuses/${id}`, { method: 'DELETE' });
+    const result = await res.json();
+    
+    if (result.success) {
+      loadStatuses();
+    } else {
+      alert('Ошибка удаления: ' + result.error);
+    }
+  } catch (err) {
+    alert('Ошибка удаления');
+  }
+}
+
+// Settings
+async function loadSettings() {
+  try {
+    const res = await fetch(`${API}/site-settings`);
+    const data = await res.json();
+    
+    if (!data.success) return;
+    
+    const settings = data.data;
+    
+    // About settings
+    const aboutSettings = settings.filter(s => s.setting_key.startsWith('about_'));
+    document.getElementById('about-settings').innerHTML = aboutSettings.map(s => `
+      <div class="setting-item">
+        <label>${s.setting_key.replace('_', ' ')}</label>
+        <input type="text" id="setting-${s.setting_key}" value="${s.setting_value}">
+      </div>
+    `).join('') + '<button class="btn btn-primary save-settings-btn" onclick="saveSettings()">Сохранить</button>';
+    
+    // Contact settings
+    const contactSettings = settings.filter(s => s.setting_key.startsWith('contact_'));
+    document.getElementById('contact-settings').innerHTML = contactSettings.map(s => `
+      <div class="setting-item">
+        <label>${s.setting_key.replace('_', ' ')}</label>
+        <input type="text" id="setting-${s.setting_key}" value="${s.setting_value}">
+      </div>
+    `).join('') + '<button class="btn btn-primary save-settings-btn" onclick="saveSettings()">Сохранить</button>';
+    
+    // Notification settings
+    const notificationSettings = settings.filter(s => s.setting_key.includes('telegram') || s.setting_key.includes('email'));
+    document.getElementById('notification-settings').innerHTML = notificationSettings.map(s => `
+      <div class="setting-item">
+        <label>${s.setting_key.replace(/_/g, ' ')}</label>
+        <input type="${s.setting_type === 'secret' ? 'password' : 'text'}" id="setting-${s.setting_key}" value="${s.setting_value}">
+        <small>${s.setting_type === 'secret' ? '⚠️ Секретные данные' : ''}</small>
+      </div>
+    `).join('') + '<button class="btn btn-primary save-settings-btn" onclick="saveSettings()">Сохранить</button>';
+  } catch (err) {
+    console.error('Error loading settings:', err);
+  }
+}
+
+async function saveSettings() {
+  const settings = document.querySelectorAll('#about-settings input, #contact-settings input, #notification-settings input');
+  
+  for (const input of settings) {
+    const key = input.id.replace('setting-', '');
+    const value = input.value;
+    
+    try {
+      await fetch(`${API}/site-settings/${key}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value })
+      });
+    } catch (err) {
+      console.error('Error saving setting:', err);
+    }
+  }
+  
+  alert('Настройки сохранены');
+}
+
+// Initialize orders, statuses, settings
+loadOrders();
+loadStatuses();
+loadSettings();

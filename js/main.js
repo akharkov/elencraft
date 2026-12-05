@@ -339,11 +339,36 @@ if (orderModal) orderModal.querySelector('.modal-overlay').addEventListener('cli
 // Order form
 const orderForm = document.getElementById('orderForm');
 if (orderForm) {
-  orderForm.addEventListener('submit', (e) => {
+  orderForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    alert('Спасибо! Ваш заказ принят.');
-    e.target.reset();
-    closeModal();
+    
+    const formData = new FormData(orderForm);
+    const orderData = {
+      product_name: modalProduct.textContent,
+      customer_name: formData.get('0'),
+      customer_phone: formData.get('1'),
+      customer_comment: formData.get('2')
+    };
+    
+    try {
+      const res = await fetch(`${API}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderData)
+      });
+      const result = await res.json();
+      
+      if (result.success) {
+        alert('Спасибо! Ваш заказ принят. Мы свяжемся с вами в ближайшее время.');
+        orderForm.reset();
+        closeModal();
+      } else {
+        alert('Ошибка отправки заказа: ' + result.error);
+      }
+    } catch (err) {
+      alert('Ошибка отправки заказа');
+      console.error('Order error:', err);
+    }
   });
 }
 

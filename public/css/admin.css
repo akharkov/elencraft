@@ -367,6 +367,156 @@ body {
   }
 }
 
+/* Orders */
+.orders-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.order-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.order-id {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0a1628;
+}
+
+.order-status {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.order-details {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.order-detail {
+  display: flex;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.order-detail strong {
+  color: #475569;
+  min-width: 100px;
+}
+
+.order-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.order-actions select {
+  padding: 6px 12px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.orders-filters {
+  display: flex;
+  gap: 8px;
+}
+
+/* Statuses */
+.statuses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.status-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.status-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Settings */
+.settings-section {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.settings-section h3 {
+  margin-bottom: 16px;
+  color: #0a1628;
+}
+
+.setting-item {
+  margin-bottom: 16px;
+}
+
+.setting-item label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+  color: #334155;
+  font-size: 0.9rem;
+}
+
+.setting-item input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.setting-item input:focus {
+  outline: none;
+  border-color: #2dd4bf;
+}
+
+.setting-item small {
+  display: block;
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.save-settings-btn {
+  margin-top: 12px;
+}
+
 .form-group {
   margin-bottom: 20px;
 }

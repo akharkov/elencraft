@@ -118,6 +118,9 @@ const upload = multer({
 app.use('/api/categories', require('./routes/categories'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/images', require('./routes/images'));
+app.use('/api/orders', require('./routes/orders'));
+app.use('/api/order-statuses', require('./routes/orderStatuses'));
+app.use('/api/site-settings', require('./routes/siteSettings'));
 
 // Upload images for a product
 app.post('/api/products/:productId/images', upload.array('images', 10), (req, res) => {
