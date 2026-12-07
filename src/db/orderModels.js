@@ -72,6 +72,12 @@ const SiteSetting = {
     return db.prepare(`
       UPDATE site_settings SET setting_value = ?, updated_at = CURRENT_TIMESTAMP WHERE setting_key = ?
     `).run(value, key);
+  },
+
+  updatePhoto(key, value) {
+    return db.prepare(`
+      UPDATE site_settings SET setting_value = ?, updated_at = CURRENT_TIMESTAMP WHERE setting_key = ?
+    `).run(value, key);
   }
 };
 

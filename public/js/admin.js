@@ -13,7 +13,10 @@ document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
     // Load data for specific tabs
     if (tab === 'orders') loadOrders();
     if (tab === 'statuses') loadStatuses();
-    if (tab === 'settings') loadSettings();
+    if (tab === 'settings') {
+      loadSettings();
+      loadAboutPhoto();
+    }
   });
 });
 
@@ -804,3 +807,91 @@ async function saveSettings() {
 loadOrders();
 loadStatuses();
 loadSettings();
+loadAboutPhoto();
+
+// About photo
+let currentAboutPhoto = '';
+
+async function loadAboutPhoto() {
+  try {
+    const res = await fetch(`${API}/site-settings`);
+    const data = await res.json();
+    
+    if (!data.success) return;
+    
+    const settings = data.data;
+    const aboutPhoto = settings.find(s => s.setting_key === 'about_photo');
+    currentAboutPhoto = aboutPhoto ? aboutPhoto.setting_value : '';
+    
+    const preview = document.getElementById('about-photo-preview');
+    if (preview) {
+      if (currentAboutPhoto) {
+        preview.innerHTML = `
+          <img src="/${currentAboutPhoto}" alt="Фото мастера" class="about-photo-image">
+          <p class="photo-hint">Нажмите "Удалить" чтобы убрать фото</p>
+        `;
+      } else {
+        preview.innerHTML = `
+          <div class="about-photo-placeholder">
+            <span>📷</span>
+            <p>Фото мастера не загружено</p>
+          </div>
+        `;
+      }
+    }
+  } catch (err) {
+    console.error('Error loading about photo:', err);
+  }
+}
+
+async function uploadAboutPhoto(e) {
+  e.preventDefault();
+  const fileInput = document.getElementById('about-photo-file');
+  const file = fileInput.files[0];
+  
+  if (!file) {
+    alert('Выберите фото');
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('photo', file);
+
+  try {
+    const res = await fetch(`${API}/site-settings/about-photo`, {
+      method: 'POST',
+      body: formData
+    });
+    const result = await res.json();
+    
+    if (result.success) {
+      currentAboutPhoto = result.data;
+      loadAboutPhoto();
+      fileInput.value = '';
+      alert('Фото загружено');
+    } else {
+      alert('Ошибка загрузки: ' + result.error);
+    }
+  } catch (err) {
+    alert('Ошибка загрузки');
+  }
+}
+
+async function deleteAboutPhoto() {
+  if (!confirm('Удалить фото мастера?')) return;
+  
+  try {
+    const res = await fetch(`${API}/site-settings/about-photo`, { method: 'DELETE' });
+    const result = await res.json();
+    
+    if (result.success) {
+      currentAboutPhoto = '';
+      loadAboutPhoto();
+      alert('Фото удалено');
+    } else {
+      alert('Ошибка удаления: ' + result.error);
+    }
+  } catch (err) {
+    alert('Ошибка удаления');
+  }
+}

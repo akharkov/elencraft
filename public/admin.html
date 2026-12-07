@@ -84,6 +84,20 @@
         <div class="settings-section">
           <h3>👩‍🎨 О мастере</h3>
           <div id="about-settings"></div>
+          <div class="about-photo-section">
+            <h4>Фото мастера</h4>
+            <div id="about-photo-preview" class="about-photo-preview"></div>
+            <form id="about-photo-form" onsubmit="uploadAboutPhoto(event)">
+              <div class="form-group">
+                <label>Загрузить фото</label>
+                <input type="file" id="about-photo-file" accept="image/*">
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Загрузить</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteAboutPhoto()">Удалить</button>
+              </div>
+            </form>
+          </div>
         </div>
         <div class="settings-section">
           <h3>📱 Контакты</h3>

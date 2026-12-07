@@ -583,6 +583,13 @@ section {
 	justify-content: center;
 	color: #fff;
 	gap: 12px;
+	overflow: hidden;
+}
+.about-placeholder img.about-master-photo {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 16px;
 }
 .about-content .section-title {
 	text-align: left;

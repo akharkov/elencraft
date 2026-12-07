@@ -159,6 +159,7 @@ if (settingsCount.count === 0) {
     { key: 'about_text_2', value: 'Использую только качественные материалы: натуральный массив дерева, профессиональную эпоксидную смолу без запаха и токсичных добавок.', type: 'text' },
     { key: 'about_stats', value: '5+|200+|150+', type: 'json' },
     { key: 'about_labels', value: 'Лет опыта|Изделий|Клиентов', type: 'json' },
+    { key: 'about_photo', value: '', type: 'text' },
     { key: 'contact_phone', value: '+7 (900) 123-45-67', type: 'text' },
     { key: 'contact_email', value: 'hello@elencraft.ru', type: 'text' },
     { key: 'contact_address', value: 'г. Москва, ул. Творческая, 15', type: 'text' },

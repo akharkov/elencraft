@@ -34,7 +34,7 @@ require('./db/init');
 logSuccess('База данных инициализирована');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 // Request logging middleware
 app.use((req, res, next) => {
@@ -186,7 +186,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n${'='.repeat(50)}`);
   logSuccess('ElenCraft Server запущен');
   console.log(`${'='.repeat(50)}`);

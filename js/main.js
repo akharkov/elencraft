@@ -382,6 +382,137 @@ if (contactForm) {
   });
 }
 
+// Load about settings from API
+async function loadAboutSettings() {
+  try {
+    const res = await fetch(`${API}/site-settings`);
+    const data = await res.json();
+    
+    if (!data.success || !data.data) return;
+    
+    const settings = data.data;
+    
+    // Find about settings
+    const aboutTitle = settings.find(s => s.setting_key === 'about_title');
+    const aboutText1 = settings.find(s => s.setting_key === 'about_text_1');
+    const aboutText2 = settings.find(s => s.setting_key === 'about_text_2');
+    const aboutStats = settings.find(s => s.setting_key === 'about_stats');
+    const aboutLabels = settings.find(s => s.setting_key === 'about_labels');
+    const aboutPhoto = settings.find(s => s.setting_key === 'about_photo');
+    
+    // Update title
+    if (aboutTitle) {
+      const titleEl = document.getElementById('about-title');
+      if (titleEl) titleEl.textContent = aboutTitle.setting_value;
+    }
+    
+    // Update text
+    if (aboutText1) {
+      const text1El = document.getElementById('about-text-1');
+      if (text1El) text1El.textContent = aboutText1.setting_value;
+    }
+    
+    if (aboutText2) {
+      const text2El = document.getElementById('about-text-2');
+      if (text2El) text2El.textContent = aboutText2.setting_value;
+    }
+    
+    // Update stats
+    if (aboutStats && aboutLabels) {
+      const statsEl = document.getElementById('about-stats');
+      if (statsEl) {
+        const stats = aboutStats.setting_value.split('|');
+        const labels = aboutLabels.setting_value.split('|');
+        
+        statsEl.innerHTML = stats.map((stat, i) => `
+          <div class="stat">
+            <span class="stat-number">${stat}</span>
+            <span class="stat-label">${labels[i] || ''}</span>
+          </div>
+        `).join('');
+      }
+    }
+    
+    // Update photo
+    if (aboutPhoto && aboutPhoto.setting_value) {
+      const placeholder = document.querySelector('.about-placeholder');
+      if (placeholder) {
+        placeholder.innerHTML = `<img src="/${aboutPhoto.setting_value}" alt="Фото мастера" class="about-master-photo">`;
+      }
+    } else {
+      // Hide placeholder if no photo
+      const placeholder = document.querySelector('.about-placeholder');
+      if (placeholder) {
+        placeholder.style.display = 'none';
+      }
+    }
+  } catch (err) {
+    console.error('Error loading about settings:', err);
+  }
+}
+
+// Load contact settings from API
+async function loadContactSettings() {
+  try {
+    const res = await fetch(`${API}/site-settings`);
+    const data = await res.json();
+    
+    if (!data.success || !data.data) return;
+    
+    const settings = data.data;
+    
+    // Find contact settings
+    const contactPhone = settings.find(s => s.setting_key === 'contact_phone');
+    const contactEmail = settings.find(s => s.setting_key === 'contact_email');
+    const contactAddress = settings.find(s => s.setting_key === 'contact_address');
+    const contactSocial = settings.find(s => s.setting_key === 'contact_social');
+    
+    // Update phone
+    if (contactPhone) {
+      const phoneEl = document.getElementById('contact-phone');
+      if (phoneEl) {
+        const link = phoneEl.querySelector('a');
+        if (link) {
+          link.href = 'tel:' + contactPhone.setting_value.replace(/\s/g, '');
+          link.textContent = contactPhone.setting_value;
+        }
+      }
+    }
+    
+    // Update email
+    if (contactEmail) {
+      const emailEl = document.getElementById('contact-email');
+      if (emailEl) {
+        const link = emailEl.querySelector('a');
+        if (link) {
+          link.href = 'mailto:' + contactEmail.setting_value;
+          link.textContent = contactEmail.setting_value;
+        }
+      }
+    }
+    
+    // Update address
+    if (contactAddress) {
+      const addressEl = document.getElementById('contact-address');
+      if (addressEl) {
+        const link = addressEl.querySelector('a');
+        if (link) link.textContent = contactAddress.setting_value;
+      }
+    }
+    
+    // Update social
+    if (contactSocial) {
+      const socialEl = document.getElementById('contact-social');
+      if (socialEl) {
+        const link = socialEl.querySelector('a');
+        if (link) link.textContent = contactSocial.setting_value;
+      }
+    }
+  } catch (err) {
+    console.error('Error loading contact settings:', err);
+  }
+}
+
 // Initialize: load categories first, then products
 async function init() {
   try {
@@ -400,6 +531,18 @@ async function init() {
     loadGallery();
   } catch (err) {
     console.error('Error loading gallery:', err);
+  }
+  
+  try {
+    loadAboutSettings();
+  } catch (err) {
+    console.error('Error loading about settings:', err);
+  }
+  
+  try {
+    loadContactSettings();
+  } catch (err) {
+    console.error('Error loading contact settings:', err);
   }
   
   // Show catalog section immediately (don't wait for scroll)
