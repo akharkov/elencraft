@@ -521,6 +521,10 @@ async function init() {
     console.error('Error loading categories:', err);
   }
   
+  // Set catalog title to default
+  const catalogTitle = document.getElementById('catalog-title');
+  if (catalogTitle) catalogTitle.textContent = 'Наши изделия';
+  
   try {
     loadProducts('all');
   } catch (err) {
