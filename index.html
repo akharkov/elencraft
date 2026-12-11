@@ -28,7 +28,9 @@
             <div class="nav-dropdown">
               <a href="#catalog" class="nav-link dropdown-toggle">Каталог ▾</a>
               <ul class="dropdown-menu" id="nav-categories">
-                <li><a href="#catalog" class="dropdown-link" data-category-id="all">Все товары</a></li>
+                <li>
+                  <a href="#catalog" class="dropdown-link" data-category-id="all">Все товары</a>
+                </li>
                 <!-- Categories will be loaded dynamically -->
               </ul>
             </div>
@@ -46,17 +48,24 @@
     <section class="hero" id="hero">
       <div class="hero-bg"></div>
       <div class="hero-particles" id="particles"></div>
-      <div class="hero-content">
-        <h1 class="hero-title">
-          Элен Крафт
+      <div class="hero-left">
+        <div class="hero-content">
           <span class="title-accent">Живая река</span>
-        </h1>
-        <p class="hero-subtitle">Авторские изделия из эпоксидной смолы ручной работы</p>
-        <div class="hero-actions">
-          <a href="#catalog" class="btn btn-primary">Смотреть каталог</a>
-          <button class="btn btn-outline" onclick="openOrderModal('Индивидуальный заказ')">
-            Заказать
-          </button>
+          <p class="hero-subtitle">Авторские изделия из эпоксидной смолы ручной работы</p>
+          <div class="hero-actions">
+            <a href="#catalog" class="btn btn-primary">Смотреть каталог</a>
+            <button class="btn btn-outline" onclick="openOrderModal('Индивидуальный заказ')">
+              Заказать
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right"></div>
+      <div class="hero-overlay">
+        <div class="hero-gallery-preview">
+          <div class="gallery-item"><img src="" alt="Работа 1"></div>
+          <div class="gallery-item"><img src="" alt="Работа 2"></div>
+          <div class="gallery-item"><img src="" alt="Работа 3"></div>
         </div>
       </div>
       <div class="hero-scroll">
