@@ -22,6 +22,25 @@ function logInfo(message) {
   log(`ℹ️  ${message}`, 'blue');
 }
 
+// Global error handlers
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
+
+process.on('SIGINT', () => {
+  console.log('\nСервер остановлен');
+  process.exit(0);
+});
+
+process.on('SIGTERM', () => {
+  console.log('\nСервер остановлен');
+  process.exit(0);
+});
+
 // Ensure data directory exists before initializing database
 const dataDir = path.join(__dirname, '..', 'data');
 if (!fs.existsSync(dataDir)) {
@@ -186,7 +205,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // Start server
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n${'='.repeat(50)}`);
   logSuccess('ElenCraft Server запущен');
   console.log(`${'='.repeat(50)}`);
@@ -196,6 +215,13 @@ app.listen(PORT, '0.0.0.0', () => {
   logInfo(`💾 БД:        ${dataDir}/elen.db`);
   console.log(`${'='.repeat(50)}\n`);
   logInfo('Сервер работает. Остановите нажатием Ctrl+C');
+}).on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    logError(`Порт ${PORT} уже занят!`);
+    process.exit(1);
+  }
+  logError(`Ошибка сервера: ${err.message}`);
+  process.exit(1);
 });
 
 module.exports = app;

@@ -515,6 +515,8 @@ async function loadContactSettings() {
 
 // Initialize: load categories first, then products
 async function init() {
+  console.log('Starting init...');
+  
   try {
     await loadCategories();
   } catch (err) {
@@ -573,6 +575,7 @@ async function init() {
   }
   
   initRevealObserver();
+  console.log('Init complete');
 }
 
 // Hero Carousel
@@ -582,9 +585,13 @@ let carouselData = [];
 
 async function initCarousel() {
   try {
+    console.log('Initializing carousel...');
+    
     // Load featured products for carousel
     const res = await fetch(`${API}/products/featured`);
     const data = await res.json();
+    
+    console.log('Carousel API response:', data);
     
     if (!data.success || !data.data || data.data.length === 0) {
       console.log('No featured products for carousel');
@@ -592,10 +599,13 @@ async function initCarousel() {
     }
     
     carouselData = data.data;
+    console.log('Carousel data loaded:', carouselData.length, 'products');
     
     // Update carousel slides with actual images
     const slides = document.querySelectorAll('.carousel-slide');
     const track = document.querySelector('.carousel-track');
+    
+    console.log('Carousel slides found:', slides.length);
     
     if (!slides.length || !track) return;
     
@@ -606,6 +616,7 @@ async function initCarousel() {
         if (img) {
           img.src = '/' + product.main_image;
           img.alt = product.name;
+          console.log('Set slide', i, 'image:', product.main_image);
         }
       }
     });
@@ -708,3 +719,5 @@ init = async function() {
   await originalInit();
   await initCarousel();
 };
+
+init();
