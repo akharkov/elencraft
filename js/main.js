@@ -575,4 +575,136 @@ async function init() {
   initRevealObserver();
 }
 
-init();
+// Hero Carousel
+let carouselIndex = 0;
+let carouselInterval = null;
+let carouselData = [];
+
+async function initCarousel() {
+  try {
+    // Load featured products for carousel
+    const res = await fetch(`${API}/products/featured`);
+    const data = await res.json();
+    
+    if (!data.success || !data.data || data.data.length === 0) {
+      console.log('No featured products for carousel');
+      return;
+    }
+    
+    carouselData = data.data;
+    
+    // Update carousel slides with actual images
+    const slides = document.querySelectorAll('.carousel-slide');
+    const track = document.querySelector('.carousel-track');
+    
+    if (!slides.length || !track) return;
+    
+    slides.forEach((slide, i) => {
+      const product = carouselData[i];
+      if (product && product.main_image) {
+        const img = slide.querySelector('img');
+        if (img) {
+          img.src = '/' + product.main_image;
+          img.alt = product.name;
+        }
+      }
+    });
+    
+    // Create dots
+    const dotsContainer = document.querySelector('.carousel-dots');
+    if (dotsContainer) {
+      dotsContainer.innerHTML = '';
+      carouselData.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+        dot.addEventListener('click', () => goToSlide(i));
+        dotsContainer.appendChild(dot);
+      });
+    }
+    
+    // Auto-play
+    startCarouselAutoplay();
+    
+    // Pause on hover
+    const carousel = document.querySelector('.hero-carousel');
+    if (carousel) {
+      carousel.addEventListener('mouseenter', stopCarouselAutoplay);
+      carousel.addEventListener('mouseleave', startCarouselAutoplay);
+    }
+  } catch (err) {
+    console.error('Error initializing carousel:', err);
+  }
+}
+
+function goToSlide(index) {
+  carouselIndex = index;
+  const track = document.querySelector('.carousel-track');
+  if (track) {
+    track.style.transform = `translateX(-${index * 100}%)`;
+  }
+  updateDots();
+}
+
+function carouselNext() {
+  if (!carouselData.length) return;
+  const nextIndex = (carouselIndex + 1) % carouselData.length;
+  goToSlide(nextIndex);
+}
+
+function carouselPrev() {
+  if (!carouselData.length) return;
+  const prevIndex = (carouselIndex - 1 + carouselData.length) % carouselData.length;
+  goToSlide(prevIndex);
+}
+
+function updateDots() {
+  const dots = document.querySelectorAll('.carousel-dot');
+  dots.forEach((dot, i) => {
+    dot.classList.toggle('active', i === carouselIndex);
+  });
+}
+
+function startCarouselAutoplay() {
+  stopCarouselAutoplay();
+  carouselInterval = setInterval(carouselNext, 5000);
+}
+
+function stopCarouselAutoplay() {
+  if (carouselInterval) {
+    clearInterval(carouselInterval);
+    carouselInterval = null;
+  }
+}
+
+// Touch support for carousel
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.addEventListener('touchstart', (e) => {
+  if (e.target.closest('.hero-carousel')) {
+    touchStartX = e.changedTouches[0].screenX;
+  }
+});
+
+document.addEventListener('touchend', (e) => {
+  if (e.target.closest('.hero-carousel')) {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+  }
+});
+
+function handleSwipe() {
+  const swipeThreshold = 50;
+  if (touchStartX - touchEndX > swipeThreshold) {
+    carouselNext();
+  } else if (touchEndX - touchStartX > swipeThreshold) {
+    carouselPrev();
+  }
+}
+
+// Add carousel to init
+const originalInit = init;
+init = async function() {
+  await originalInit();
+  await initCarousel();
+};
